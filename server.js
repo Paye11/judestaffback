@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 const cors = require("cors");
 const path = require("path");
 require("dotenv").config();
-
+const User = require("./models/User");
 // Import routes
 const authRoutes = require("./routes/authRoutes");
 const userRoutes = require("./routes/userRoutes");
@@ -32,6 +32,20 @@ mongoose
   .connect(MONGODB_URI)
   .then(async () => {
     console.log("✅ Connected to MongoDB");
+
+    // 🔹 Seed default admin if no users exist
+    const userCount = await User.countDocuments();
+    if (userCount === 0) {
+      const admin = new User({
+        username: "admin",
+        password: "admin123",
+        name: "Administrator",
+      });
+      await admin.save();
+      console.log("👑 Default admin user created: admin / admin123");
+    } else {
+      console.log("ℹ️ Users already exist, skipping seeding.");
+    }
   })
   .catch((error) => {
     console.error("❌ MongoDB connection error:", error);
