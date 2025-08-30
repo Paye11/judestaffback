@@ -15,7 +15,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 // Middleware
 const allowedOrigins = [
-  "https://juddfront.vercel.app", // Your deployed frontend URL
+  "https://judestafffront.vercel.app", // Your deployed frontend URL
 ];
 const corsOptions = {
   origin: allowedOrigins,
