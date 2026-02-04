@@ -14,7 +14,7 @@ const settingsRoutes = require("./routes/settingsRoutes");
 const app = express();
 const PORT = process.env.PORT || 3000;
 // Middleware
-//const allowedOrigins = ["https://judestafffront.vercel.app"];
+
 const corsOptions = {
   origin: "https://judestafffront.vercel.app",
   methods: ["GET", "POST", "PUT", "DELETE", "PATCH"], // Specify allowed methods
