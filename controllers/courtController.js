@@ -43,11 +43,18 @@ exports.createCircuitCourt = async (req, res) => {
 
 exports.getCircuitCourts = async (req, res) => {
   try {
-    const courts = await Court.find({ type: "circuit", isActive: true });
+    const courts = await Court.find({ type: "circuit", isActive: true }).sort({
+      createdAt: 1,
+    });
     const results = await Promise.all(
       courts.map(async (court) => {
         const staffCount = await Staff.countDocuments({ courtId: court._id });
-        return { _id: court._id, name: court.name, staffCount };
+        return {
+          _id: court._id,
+          name: court.name,
+          staffCount,
+          createdAt: court.createdAt,
+        };
       })
     );
 
