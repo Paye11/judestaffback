@@ -1,5 +1,6 @@
 const User = require("../models/User");
 const Setting = require("../models/Setting");
+const mongoose = require("mongoose");
 
 exports.getUserProfile = async (req, res) => {
   try {
@@ -105,6 +106,66 @@ exports.getLogo = async (req, res) => {
   } catch (error) {
     console.error("Get logo error:", error);
     res.json({ success: true, logo: null });
+  }
+};
+
+exports.getStaffOrderByCourt = async (req, res) => {
+  try {
+    const { courtId } = req.params;
+    if (!courtId || !mongoose.Types.ObjectId.isValid(courtId)) {
+      return res.status(400).json({ success: false, message: "Invalid courtId" });
+    }
+
+    const key = `staffOrder:court:${courtId}`;
+    const setting = await Setting.findOne({ key });
+    if (!setting || !setting.value) {
+      return res.json({ success: true, order: [] });
+    }
+
+    try {
+      const parsed = JSON.parse(setting.value);
+      if (Array.isArray(parsed)) {
+        return res.json({ success: true, order: parsed });
+      }
+    } catch {
+    }
+
+    return res.json({ success: true, order: [] });
+  } catch (error) {
+    console.error("Get staff order error:", error);
+    return res.status(500).json({ success: false, message: "Internal server error" });
+  }
+};
+
+exports.saveStaffOrderByCourt = async (req, res) => {
+  try {
+    const { courtId } = req.params;
+    if (!courtId || !mongoose.Types.ObjectId.isValid(courtId)) {
+      return res.status(400).json({ success: false, message: "Invalid courtId" });
+    }
+
+    const { order } = req.body || {};
+    if (!Array.isArray(order)) {
+      return res.status(400).json({ success: false, message: "Order must be an array" });
+    }
+
+    const normalized = order
+      .map((id) => (typeof id === "string" ? id.trim() : ""))
+      .filter(Boolean);
+
+    const unique = Array.from(new Set(normalized));
+    const allValid = unique.every((id) => mongoose.Types.ObjectId.isValid(id));
+    if (!allValid) {
+      return res.status(400).json({ success: false, message: "Order contains invalid staff IDs" });
+    }
+
+    const key = `staffOrder:court:${courtId}`;
+    await Setting.setSetting(key, JSON.stringify(unique), "application/json");
+
+    return res.json({ success: true, message: "Order saved", order: unique });
+  } catch (error) {
+    console.error("Save staff order error:", error);
+    return res.status(500).json({ success: false, message: "Internal server error" });
   }
 };
 
