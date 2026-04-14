@@ -156,8 +156,9 @@ exports.updateMagisterialCourt = async (req, res) => {
 
 exports.getMagisterialCourts = async (req, res) => {
   try {
-    const courts = await Court.find({ type: "magisterial"})
-      .populate("circuitCourtId", "name");
+    const courts = await Court.find({ type: "magisterial", isActive: true })
+      .populate("circuitCourtId", "name")
+      .sort({ createdAt: 1 });
 
     const results = await Promise.all(
       courts.map(async (court) => {
@@ -168,6 +169,7 @@ exports.getMagisterialCourts = async (req, res) => {
           circuitCourt: court.circuitCourtId?.name || null,
           circuitCourtId: court.circuitCourtId?._id || null,
           staffCount,
+          createdAt: court.createdAt,
         };
       })
     );
@@ -330,11 +332,13 @@ exports.updateDepartment = async (req, res) => {
 };
 exports.getDepartments = async (req, res) => {
   try {
-    const depts = await Court.find({ type: "department", isActive: true });
+    const depts = await Court.find({ type: "department", isActive: true }).sort({
+      createdAt: 1,
+    });
     const results = await Promise.all(
       depts.map(async (d) => {
         const staffCount = await Staff.countDocuments({ courtId: d._id });
-        return { _id: d._id, name: d.name, staffCount };
+        return { _id: d._id, name: d.name, staffCount, createdAt: d.createdAt };
       })
     );
 
